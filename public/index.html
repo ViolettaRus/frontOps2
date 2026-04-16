@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Статическое приложение</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <p class="badge">frontOps2</p>
+      <h1>Приложение по HTTPS</h1>
+      <p class="lead">
+        Одностраничный сайт без фреймворков: Nginx, Docker Compose и SSL.
+      </p>
+    </header>
+    <section class="grid">
+      <article class="card">
+        <h2>Nginx</h2>
+        <p>Отдаёт статику и при необходимости обрабатывает запросы Let&apos;s Encrypt.</p>
+      </article>
+      <article class="card">
+        <h2>Docker</h2>
+        <p>Контейнеризация через официальный образ и один compose-файл.</p>
+      </article>
+      <article class="card">
+        <h2>SSL</h2>
+        <p>Сертификат выпускается перед сдачей и монтируется в контейнер.</p>
+      </article>
+    </section>
+    <footer class="footer">
+      <span id="year"></span>
+    </footer>
+  </main>
+  <script src="/js/main.js"></script>
+</body>
+</html>
