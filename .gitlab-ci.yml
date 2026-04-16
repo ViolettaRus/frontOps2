@@ -1,0 +1,56 @@
+# Требуемые переменные в GitLab: Settings → CI/CD → Variables (не коммитить в репозиторий):
+#   SSH_PRIVATE_KEY — тип «File» (рекомендуется) или многострочный masked variable с приватным ключом
+#   SERVER_HOST       — хост сервера (IP или домен)
+#   SERVER_USER       — пользователь SSH (например deploy)
+#   DEPLOY_PATH       — абсолютный путь к каталогу со статикой на сервере (куда смотрит Nginx)
+#
+# HTTPS: сертификат выпускается на сервере (Let’s Encrypt и т.п.), в репозитории только выкладка файлов.
+
+stages:
+  - build
+  - deploy
+
+variables:
+  NODE_VERSION: '22'
+
+build:
+  stage: build
+  image: node:${NODE_VERSION}-alpine
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+
+deploy:
+  stage: deploy
+  image: alpine:3.20
+  needs:
+    - build
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "ci"
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - eval "$(ssh-agent -s)"
+    - |
+      if [ -f "$SSH_PRIVATE_KEY" ]; then
+        chmod 600 "$SSH_PRIVATE_KEY"
+        ssh-add "$SSH_PRIVATE_KEY"
+      else
+        printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+      fi
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+  script:
+    - rsync -avz --delete dist/ "${SERVER_USER}@${SERVER_HOST}:${DEPLOY_PATH}/"

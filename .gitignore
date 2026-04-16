@@ -2,3 +2,7 @@ certbot/conf/*
 !certbot/conf/.gitkeep
 certbot/www/*
 !certbot/www/.gitkeep
+
+node_modules/
+dist/
+frontend/node_modules/
